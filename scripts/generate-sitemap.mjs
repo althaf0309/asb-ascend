@@ -73,6 +73,8 @@ const courses = (await readStore('courses.json', 'courses.seed.json')).filter(
 );
 const aiGuides = JSON.parse(await readFile(path.join(rootDir, 'src/data/aiGuidePages.json'), 'utf8'));
 const seoAiPages = JSON.parse(await readFile(path.join(rootDir, 'src/data/seoAiPages.json'), 'utf8'));
+const aiCourseTopics = JSON.parse(await readFile(path.join(rootDir, 'src/data/aiCourseTopics.json'), 'utf8'));
+const seoTopicKeywordPages = JSON.parse(await readFile(path.join(rootDir, 'src/data/seoTopicKeywordPages.json'), 'utf8'));
 const seoLogisticsPages = JSON.parse(await readFile(path.join(rootDir, 'src/data/seoLogisticsPages.json'), 'utf8'));
 const seoPythonPages = JSON.parse(await readFile(path.join(rootDir, 'src/data/seoPythonPages.json'), 'utf8'));
 const { PYTHON_PRIMARY_SLUG, pythonPagePath, pythonTopic } = await import('../src/data/pythonContent.js');
@@ -96,6 +98,26 @@ const wrapTitle = (title, maximum = 35) => {
   if (line) lines.push(line);
   return lines.slice(0, 4);
 };
+
+const topicHeroSvg = (topic) => {
+  const seed = hashText(`ai-topic:${topic.slug}`);
+  const [dark, middle, accent] = palettes[(seed + 2) % palettes.length];
+  const lines = wrapTitle(topic.title, 29);
+  const title = lines.map((line, index) => `<text x="100" y="330" dy="${index * 70}" fill="#fff" font-family="Arial, sans-serif" font-size="54" font-weight="700">${svgEscape(line)}</text>`).join('');
+  const graphic = topic.slug === 'robotics-ai'
+    ? '<g transform="translate(1060 240)" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M130 120V65h125v55m-165 0h205v205H90z"/><circle cx="150" cy="205" r="17" fill="#fb923c"/><circle cx="235" cy="205" r="17" fill="#fb923c"/><path d="M150 270h85M190 65V30m-35 0h70M90 160H45v90h45m205-90h45v90h-45"/></g>'
+    : topic.slug === 'deep-learning-ai'
+      ? '<g transform="translate(1010 220)" fill="none" stroke="#fff" stroke-width="7"><path d="M80 80l150 105 150-95M80 80l-10 185 160-80 150 90V90M70 265l160 100 160-80M230 185v180"/>' + [80,230,380].map((x) => [80,185,270,365].map((y) => `<circle cx="${x}" cy="${y}" r="19" fill="${accent}" stroke="#fff"/>`).join('')).join('') + '</g>'
+      : topic.slug === 'machine-learning-ai'
+        ? '<g transform="translate(1030 230)" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M50 330V70m0 260h410M110 280l90-95 75 45 140-155"/><circle cx="110" cy="280" r="12" fill="#fb923c"/><circle cx="200" cy="185" r="12" fill="#fb923c"/><circle cx="275" cy="230" r="12" fill="#fb923c"/><circle cx="415" cy="75" r="12" fill="#fb923c"/></g>'
+        : '<g transform="translate(1040 220)" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M50 320V85m0 235h430M105 275h65v45h-65zm100-105h65v150h-65zm100-75h65v225h-65zm100-60h65v285h-65z"/><path d="M95 130h340" stroke="' + accent + '" stroke-dasharray="12 18"/></g>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description"><title id="title">${svgEscape(topic.title)}</title><desc id="description">Original ASB Training Hub illustration for ${svgEscape(topic.label)} learning</desc><defs><linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${dark}"/><stop offset=".7" stop-color="${middle}"/><stop offset="1" stop-color="${dark}"/></linearGradient><pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern></defs><rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/><circle cx="1370" cy="120" r="290" fill="${accent}" fill-opacity=".14"/><text x="100" y="175" fill="${accent}" font-family="Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="3">${svgEscape(topic.label.toUpperCase())} · ASB TRAINING HUB</text>${title}<text x="100" y="660" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="25">COURSE GUIDE · KERALA · PROJECT-BASED LEARNING</text>${graphic}<path d="M0 790C360 700 610 860 920 770s470-60 680 10v120H0z" fill="#000" fill-opacity=".18"/></svg>`;
+};
+const generatedTopicRoot = path.join(rootDir, 'public/generated/ai-topics');
+await mkdir(generatedTopicRoot, { recursive: true });
+await Promise.all(aiCourseTopics.map((topic) => writeFile(
+  path.join(generatedTopicRoot, `${topic.slug}.svg`), topicHeroSvg(topic), 'utf8',
+)));
 const logisticsHeroSvg = (page) => {
   const seed = hashText(`${page.family}:${page.slug}`);
   const [dark, middle, accent] = palettes[seed % palettes.length];
@@ -198,7 +220,9 @@ const blogRoutes = blogs.map((b) => ({
   lastmod: b.updatedAt ? b.updatedAt.slice(0, 10) : undefined,
 }));
 
-const urls = [...staticRoutes, ...aiLandingRoutes, ...aiGuideRoutes, ...keywordCourseRoutes, ...seoAiRoutes, ...seoLogisticsRoutes, ...seoPythonRoutes, ...locationRoutes, ...categoryRoutes, ...courseRoutes, ...localizedCourseRoutes, ...trainingRoutes, ...blogRoutes];
+const aiTopicRoutes = aiCourseTopics.map((topic) => ({ loc: `/course-training/${topic.slug}`, priority: '0.9', changefreq: 'monthly' }));
+const topicKeywordRoutes = seoTopicKeywordPages.map((page) => ({ loc: `/course-training/${page.family}/${page.slug}`, priority: page.question ? '0.65' : '0.75', changefreq: 'monthly' }));
+const urls = [...staticRoutes, ...aiLandingRoutes, ...aiGuideRoutes, ...keywordCourseRoutes, ...seoAiRoutes, ...aiTopicRoutes, ...topicKeywordRoutes, ...seoLogisticsRoutes, ...seoPythonRoutes, ...locationRoutes, ...categoryRoutes, ...courseRoutes, ...localizedCourseRoutes, ...trainingRoutes, ...blogRoutes];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -248,6 +272,8 @@ ASB Training Hub is a career training institute in Trivandrum, Kerala offering j
 - Kerala course locations: ${siteUrl}/locations/kerala
 - Local course pages: every published course is available beneath each Kerala location at ${siteUrl}/locations/kerala/{location}/course/{course-slug}
 ${CATEGORY_IDS.map((id) => `- ${categoryLabel(id)}: ${siteUrl}/courses/${id}`).join('\n')}
+- Data Science, Machine Learning, Deep Learning and Robotics course guides: ${aiCourseTopics.map((topic) => `${siteUrl}/course-training/${topic.slug}`).join(', ')}
+- Individual keyword guides (${seoTopicKeywordPages.length} pages): ${siteUrl}/course-training/{topic}/{keyword-slug}
 - Reviews: ${siteUrl}/reviews
 - FAQ: ${siteUrl}/faq
 - Blog: ${siteUrl}/blog

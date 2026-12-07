@@ -26,6 +26,8 @@ ASB Training Hub is a career training institute in Trivandrum, Kerala offering j
 - AI Training: https://www.asbtraininghub.com/courses/ai
 - Management: https://www.asbtraininghub.com/courses/management
 - Internship Programs: https://www.asbtraininghub.com/courses/internship
+- Data Science, Machine Learning, Deep Learning and Robotics course guides: https://www.asbtraininghub.com/course-training/data-science-ai, https://www.asbtraininghub.com/course-training/machine-learning-ai, https://www.asbtraininghub.com/course-training/deep-learning-ai, https://www.asbtraininghub.com/course-training/robotics-ai
+- Individual keyword guides (3080 pages): https://www.asbtraininghub.com/course-training/{topic}/{keyword-slug}
 - Reviews: https://www.asbtraininghub.com/reviews
 - FAQ: https://www.asbtraininghub.com/faq
 - Blog: https://www.asbtraininghub.com/blog

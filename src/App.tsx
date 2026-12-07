@@ -48,6 +48,7 @@ const AiCoursesHub = lazy(() => import("./pages/AiCoursesHub"));
 const AiKeywordLanding = lazy(() => import("./pages/AiKeywordLanding"));
 const AiGuides = lazy(() => import("./pages/AiGuides"));
 const KeywordCourses = lazy(() => import("./pages/KeywordCourses"));
+const AiTopicCourse = lazy(() => import("./pages/AiTopicCourse"));
 const SeoAiCourses = lazy(() => import("./pages/SeoAiCourses"));
 const SeoLogisticsCourses = lazy(() => import("./pages/SeoLogisticsCourses"));
 const SeoPythonCourses = lazy(() => import("./pages/SeoPythonCourses"));
@@ -122,6 +123,14 @@ const App = () => (
           <Route path="/keyword-courses/:slug" element={<KeywordCourses />} />
           <Route path="/course-training/:family/ai" element={<SeoAiCourses />} />
           <Route path="/course-training/:family/ai/:slug" element={<SeoAiCourses />} />
+          <Route path="/course-training/data-science-ai" element={<AiTopicCourse />} />
+          <Route path="/course-training/machine-learning-ai" element={<AiTopicCourse />} />
+          <Route path="/course-training/deep-learning-ai" element={<AiTopicCourse />} />
+          <Route path="/course-training/robotics-ai" element={<AiTopicCourse />} />
+          <Route path="/course-training/data-science-ai/:slug" element={<AiTopicCourse />} />
+          <Route path="/course-training/machine-learning-ai/:slug" element={<AiTopicCourse />} />
+          <Route path="/course-training/deep-learning-ai/:slug" element={<AiTopicCourse />} />
+          <Route path="/course-training/robotics-ai/:slug" element={<AiTopicCourse />} />
           <Route path="/course-training/python-full-stack" element={<SeoPythonCourses />} />
           <Route path="/course-training/python-full-stack/:slug" element={<SeoPythonCourses />} />
           <Route path="/course-training/:family" element={<SeoLogisticsCourses />} />

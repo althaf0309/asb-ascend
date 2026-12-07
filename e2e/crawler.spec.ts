@@ -15,6 +15,8 @@ const paths = [
   "/course-training/python-full-stack/python-course-in-kochi",
   "/course-training/Diploma-in-warehouse-Management/warehouse-course-in-kochi",
   "/ai-guides/rag",
+  "/course-training/data-science-ai",
+  "/course-training/data-science-ai/best-data-science-course-in-kerala",
 ];
 
 for (const path of paths) {
