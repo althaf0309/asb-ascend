@@ -175,6 +175,31 @@ export class NotFoundError extends Error {}
 
 export const isNotFoundError = (error: unknown): error is NotFoundError => error instanceof NotFoundError;
 
+let embedded: Record<string, unknown> | undefined;
+/**
+ * The server embeds the API responses a page needs (#asb-page-data), so the
+ * first view renders without a request. Crawlers may be refused /api/, and a
+ * page that cannot load its data looks missing to them.
+ */
+const embeddedData = <T>(url: string): T | undefined => {
+  if (!embedded) {
+    try {
+      embedded = JSON.parse(document.getElementById('asb-page-data')?.textContent || '{}') as Record<string, unknown>;
+    } catch {
+      embedded = {};
+    }
+  }
+  return embedded[url] as T | undefined;
+};
+
+const fetchList = async <T>(url: string, message: string): Promise<T[]> => {
+  const ready = embeddedData<T[]>(url);
+  if (ready) return ready;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(message);
+  return response.json();
+};
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -183,6 +208,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * a transient failure must never be reported as a missing page.
  */
 const fetchPublicRecord = async <T>(url: string, notFoundMessage: string): Promise<T> => {
+  const ready = embeddedData<T>(url);
+  if (ready) return ready;
   const delays = [600, 1800, 4000];
   for (let attempt = 0; ; attempt += 1) {
     let response: Response | undefined;
@@ -200,11 +227,9 @@ const fetchPublicRecord = async <T>(url: string, notFoundMessage: string): Promi
   }
 };
 
-export const fetchBlogs = async (): Promise<BlogPost[]> => {
-  const response = await fetch('/api/blogs');
-  if (!response.ok) throw new Error('Unable to load blogs.');
-  return response.json();
-};
+/** Listing cards; the article text is only loaded on the post's own page. */
+export const fetchBlogs = (): Promise<BlogPost[]> =>
+  fetchList('/api/blogs?summary=1', 'Unable to load blogs.');
 
 export const fetchBlog = (slug: string): Promise<BlogPost> =>
   fetchPublicRecord(`/api/blogs/${encodeURIComponent(slug)}`, 'Blog not found.');
@@ -400,9 +425,7 @@ export type Paginated<T> = {
 export const fetchCourseSummaries = async (category?: string): Promise<CatalogueSummary[]> => {
   const query = new URLSearchParams({ summary: '1' });
   if (category) query.set('category', category);
-  const response = await fetch(`/api/courses?${query}`);
-  if (!response.ok) throw new Error('Unable to load courses.');
-  return response.json();
+  return fetchList(`/api/courses?${query}`, 'Unable to load courses.');
 };
 
 export type CourseAnswersData = {
@@ -486,9 +509,7 @@ export const deleteEntry = async (apiPath: string, slug: string, token: string) 
 export const fetchTrainingSummaries = async (category?: string): Promise<CatalogueSummary[]> => {
   const query = new URLSearchParams({ summary: '1' });
   if (category) query.set('category', category);
-  const response = await fetch(`/api/training?${query}`);
-  if (!response.ok) throw new Error('Unable to load training programmes.');
-  return response.json();
+  return fetchList(`/api/training?${query}`, 'Unable to load training programmes.');
 };
 
 export const fetchTrainingProgramme = (slug: string): Promise<CatalogueEntry> =>

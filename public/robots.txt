@@ -7,6 +7,10 @@
 # that only says "Allow: /" hands that crawler the admin area as well.
 # Every group below therefore repeats the same Disallow rules.
 #
+# Pages load their text from the read-only APIs allowed below. Blocking those made
+# Google render course pages as "not found", so never remove the Allow: /api/ lines.
+# The longer rule wins, so admin, form and analytics APIs stay blocked.
+#
 # Consecutive User-agent lines share the rule block that follows them, which is
 # why the crawlers are grouped by purpose rather than listed one by one.
 
@@ -35,6 +39,10 @@ Allow: /llms.txt
 Disallow: /admin
 Disallow: /admin/
 Disallow: /gallery
+Allow: /api/courses
+Allow: /api/training
+Allow: /api/blogs
+Allow: /api/answers/
 Disallow: /api/
 
 
@@ -70,6 +78,10 @@ Allow: /training/
 Disallow: /admin
 Disallow: /admin/
 Disallow: /gallery
+Allow: /api/courses
+Allow: /api/training
+Allow: /api/blogs
+Allow: /api/answers/
 Disallow: /api/
 
 
@@ -109,6 +121,10 @@ Allow: /llms.txt
 Disallow: /admin
 Disallow: /admin/
 Disallow: /gallery
+Allow: /api/courses
+Allow: /api/training
+Allow: /api/blogs
+Allow: /api/answers/
 Disallow: /api/
 
 
@@ -131,6 +147,10 @@ Allow: /assets/
 Allow: /uploads/
 Disallow: /admin
 Disallow: /admin/
+Allow: /api/courses
+Allow: /api/training
+Allow: /api/blogs
+Allow: /api/answers/
 Disallow: /api/
 
 
@@ -152,6 +172,10 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 Disallow: /gallery
+Allow: /api/courses
+Allow: /api/training
+Allow: /api/blogs
+Allow: /api/answers/
 Disallow: /api/
 
 

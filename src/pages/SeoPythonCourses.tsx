@@ -1,3 +1,4 @@
+import { relatedPages } from '@/lib/relatedPages';
 import { useEffect, useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle, Code2, Layers, MapPin } from 'lucide-react';
@@ -39,8 +40,7 @@ export default function SeoPythonCourses() {
 
   const others = allPages.filter((item) => item.slug !== page.slug);
   const local = page.location && page.location !== 'Kerala';
-  const nearby = others.filter((item) => (local ? item.location === page.location : item.intent === page.intent)).slice(0, 8);
-  const related = nearby.length >= 4 ? nearby : [...nearby, ...others.filter((item) => item.intent === page.intent && !nearby.includes(item)).slice(0, 8 - nearby.length)];
+  const related = relatedPages(allPages, page, (item) => (local ? item.location === page.location : item.intent === page.intent));
   const sections = pythonPageSections(page);
 
   return <main>

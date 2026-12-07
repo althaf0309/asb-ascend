@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo } from 'react';
+﻿import { relatedPages } from '@/lib/relatedPages';
+import { useEffect, useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowRight, Boxes, CheckCircle, MapPin, Route, Warehouse } from 'lucide-react';
 import pages from '@/data/seoLogisticsPages.json';
@@ -58,7 +59,7 @@ export default function SeoLogisticsCourses() {
   if (isGuideHub) return <LogisticsGuideHub family={family} pages={list}/>;
   if (familySegment?.toLowerCase() === details.legacySegment) return <Navigate replace to={canonicalPath} />;
 
-  const related = list.filter((item) => item.slug !== page.slug && (page.location ? item.location === page.location : item.intent === page.intent)).slice(0, 8);
+  const related = relatedPages(list, page, (item) => (page.location ? item.location === page.location : item.intent === page.intent));
   const skills = page.family === 'warehouse'
     ? ['Receiving, put-away and location control', 'Inventory accuracy and cycle counting', 'Picking, packing, dispatch and returns', 'Warehouse safety and operational reporting']
     : ['Procurement and supply-chain flow', 'Warehouse and inventory coordination', 'Transport and distribution planning', 'Operational records and performance measures'];
