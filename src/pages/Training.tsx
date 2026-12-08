@@ -7,6 +7,17 @@ import SmartImage from '@/components/SmartImage';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { setPageSeo, setJsonLd, removeJsonLd, absoluteUrl } from '@/lib/seo';
 import { fetchTrainingSummaries, type CatalogueSummary } from '@/lib/api';
+import categoryContent from '@/data/trainingCategories.json';
+
+type CategorySection = {
+  heading: string;
+  paragraphs?: string[];
+  items?: string[];
+  faqs?: { q: string; a: string }[];
+};
+
+/** Mirrors the backend's data/training-categories.json. */
+const CONTENT_BY_CATEGORY: Record<string, { sections: CategorySection[] } | undefined> = categoryContent;
 
 /** Presentation metadata; counts come from the API so they never drift. */
 const TRAINING_CATEGORIES = [
@@ -97,6 +108,8 @@ const Training = () => {
   const countFor = (id: string) => programmes.filter((p) => p.category === id).length;
   const current = TRAINING_CATEGORIES.find((c) => c.id === activeCategory);
   const heading = current ? current.label : 'Training Programmes';
+  const categorySections =
+    activeCategory && countFor(activeCategory) > 0 ? CONTENT_BY_CATEGORY[activeCategory]?.sections ?? [] : [];
 
   useEffect(() => {
     const seo = activeCategory
@@ -174,7 +187,8 @@ const Training = () => {
                 All ({programmes.length})
               </Button>
             </Link>
-            {TRAINING_CATEGORIES.map((cat) => (
+            {/* A category without a programme is a 404, so it gets no link. */}
+            {TRAINING_CATEGORIES.filter((cat) => countFor(cat.id) > 0 || cat.id === activeCategory).map((cat) => (
               <Link
                 key={cat.id}
                 to={`/training/category/${cat.id}`}
@@ -258,6 +272,34 @@ const Training = () => {
                   </Link>
                 </ScrollReveal>
               ))}
+            </div>
+          )}
+
+          {categorySections.length > 0 && (
+            <div className="mt-16 max-w-3xl space-y-10">
+              {categorySections.map((section) => (
+                <section key={section.heading}>
+                  <h2 className="text-2xl font-bold font-heading mb-4">{section.heading}</h2>
+                  {section.paragraphs?.map((text) => (
+                    <p key={text} className="text-muted-foreground leading-relaxed mb-4">{text}</p>
+                  ))}
+                  {section.items && (
+                    <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+                      {section.items.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  )}
+                  {section.faqs?.map((faq) => (
+                    <div key={faq.q} className="mb-5">
+                      <h3 className="font-semibold mb-1">{faq.q}</h3>
+                      <p className="text-muted-foreground leading-relaxed">{faq.a}</p>
+                    </div>
+                  ))}
+                </section>
+              ))}
+              <p className="flex flex-wrap gap-x-6 gap-y-2">
+                <Link to="/courses" className="text-primary hover:underline">Browse full courses</Link>
+                <Link to="/contact" className="text-primary hover:underline">Ask about dates and fees</Link>
+              </p>
             </div>
           )}
         </div>

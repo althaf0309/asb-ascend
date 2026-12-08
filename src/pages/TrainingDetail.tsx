@@ -198,9 +198,12 @@ const TrainingDetail = () => {
           >
             <ArrowLeft className="h-4 w-4" aria-hidden /> Back to Training
           </Link>
-          <span className="text-sm font-semibold text-primary uppercase tracking-wider">
+          <Link
+            to={`/training/category/${programme.category}`}
+            className="block w-fit text-sm font-semibold text-primary uppercase tracking-wider hover:underline"
+          >
             {programme.categoryLabel}
-          </span>
+          </Link>
           <h1 className="text-4xl md:text-5xl font-bold text-white font-heading mt-2 mb-5">
             {programme.title}
           </h1>

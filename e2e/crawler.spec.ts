@@ -15,6 +15,9 @@ const paths = [
   "/course-training/python-full-stack/python-course-in-kochi",
   "/course-training/Diploma-in-warehouse-Management/warehouse-course-in-kochi",
   "/ai-guides/rag",
+  "/training/category/corporate",
+  "/training/category/workshop",
+  "/training/category/certification",
   "/course-training/data-science-ai",
   "/course-training/data-science-ai/best-data-science-course-in-kerala",
 ];
@@ -35,6 +38,22 @@ for (const path of paths) {
     expect(requested, "page data should be embedded, not fetched").toEqual([]);
   });
 }
+
+test("a training category shows the server's text after React loads", async ({ page, request }) => {
+  const path = "/training/category/workshop";
+  const html = await (await request.get(path)).text();
+  await page.goto(path);
+  await expect(page.locator("[data-server-rendered]")).toHaveCount(0);
+  for (const id of ["corporate", "workshop", "certification"]) {
+    const { sections } = JSON.parse(readFileSync("src/data/trainingCategories.json", "utf8"))[id];
+    if (id === "workshop") for (const { heading } of sections) {
+      expect(html).toContain(`<h2>${heading}</h2>`);
+      await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    }
+    await expect(page.locator(`main a[href="/training/category/${id}"]`).first()).toBeVisible();
+  }
+  await expect(page.locator('main a[href="/training/category/bootcamp"]')).toHaveCount(0);
+});
 
 test("a failed request never marks a district course page noindex", async ({ page }) => {
   await page.route((url) => url.pathname.startsWith("/api/"), (route) => route.abort());
